@@ -5,16 +5,10 @@ import React from 'react';
 function Header() {
   return (
     <header className="cms-header">
-      <div className="cms-headerInner">
-        <h2 className="cms-headerTitle">Hexa-CMS 管理控制台</h2>
-        <div className="cms-headerRight">
-          <div className="cms-headerTag">Admin</div>
-        </div>
-      </div>
+      <h2>Hexa-CMS 管理控制台</h2>
     </header>
   );
 }
 
 // 2. 导出这个组件，让别人能用它
 export default Header;
-

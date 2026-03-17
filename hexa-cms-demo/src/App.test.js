@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import App from './App';
 
-test('renders learn react link', () => {
+test('renders CMS shell and article page', () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+  expect(screen.getByText('Hexa-CMS 管理控制台')).toBeInTheDocument();
+  expect(screen.getAllByText('文章管理').length).toBeGreaterThan(0);
 });
