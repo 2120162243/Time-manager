@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import App from './App';
 
-test('renders learn react link', () => {
+test('renders header and sidebar', () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+  expect(screen.getByText('Hexa-CMS 管理控制台')).toBeInTheDocument();
+  expect(screen.getByRole('complementary', { name: '侧边栏导航' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '文章管理' })).toBeInTheDocument();
 });

@@ -4,8 +4,13 @@ import React from 'react';
 // 1. 定义一个首字母大写的函数
 function Header() {
   return (
-    <header className="cms-header" style={{ backgroundColor: '#282c34', color: 'white', padding: '15px' }}>
-      <h2>Hexa-CMS 管理控制台</h2>
+    <header className="cms-header">
+      <div className="cms-headerInner">
+        <h2 className="cms-headerTitle">Hexa-CMS 管理控制台</h2>
+        <div className="cms-headerRight">
+          <div className="cms-headerTag">Admin</div>
+        </div>
+      </div>
     </header>
   );
 }
