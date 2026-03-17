@@ -490,6 +490,47 @@
   grid-template-columns: 1fr 1fr 0.6fr 0.6fr 0.2fr;
 }
 
+.cms-tableHeader-article,
+.cms-tableRow-article {
+  grid-template-columns: 0.8fr 1.6fr 0.7fr 0.9fr 1fr;
+}
+
+.cms-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+.cms-actions {
+  display: inline-flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+.cms-btnSm {
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  color: #111827;
+  border-radius: 10px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.cms-btnSm:hover {
+  background: #f9fafb;
+}
+
+.cms-btnSm.danger {
+  border-color: #fecaca;
+  color: #991b1b;
+  background: #fff;
+}
+
+.cms-btnSm.danger:hover {
+  background: #fef2f2;
+}
+
 .cms-strong {
   color: #111827;
   font-weight: 800;
