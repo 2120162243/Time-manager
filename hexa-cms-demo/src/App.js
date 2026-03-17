@@ -1,17 +1,15 @@
 
 import './App.css';
 import Header from './components/Header';
+import ArticleList from './components/ArticleList';
 
 function App() {
+  const cmsTitle = "Hexa-CMS 极客版";
+  
   return (
-    <div className="app-container">
-    
-   <Header />
-
-   <div className="main-layout">
-          {/* 预留给侧边栏和主内容区 */}
-          <p>主内容区域...</p>
-       </div>
+    <div>
+      {/* 将 cmsTitle 作为 title 属性传递给子组件 */}
+      <ArticleList title={cmsTitle} />
     </div>
   );
 }
