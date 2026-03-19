@@ -1,11 +1,10 @@
 import React, { useMemo } from 'react';
 
-function Sidebar({ activeKey = 'articles', onSelect }) {
+function Sidebar({ currentMenu = 'article', changeMenu }) {
   const menus = useMemo(
     () => [
       { key: 'dashboard', label: '仪表盘' },
-      { key: 'articles', label: '文章管理' },
-      { key: 'categories', label: '分类管理' },
+      { key: 'article', label: '文章管理' },
       { key: 'settings', label: '系统设置' },
     ],
     []
@@ -23,13 +22,13 @@ function Sidebar({ activeKey = 'articles', onSelect }) {
 
       <nav className="cms-sidebar__nav">
         {menus.map((item) => {
-          const isActive = item.key === activeKey;
+          const isActive = item.key === currentMenu;
           return (
             <button
               key={item.key}
               type="button"
               className={`cms-navItem ${isActive ? 'is-active' : ''}`}
-              onClick={() => onSelect?.(item.key)}
+              onClick={() => changeMenu?.(item.key)}
               aria-current={isActive ? 'page' : undefined}
             >
               <span className="cms-navItem__dot" aria-hidden="true" />
@@ -39,9 +38,7 @@ function Sidebar({ activeKey = 'articles', onSelect }) {
         })}
       </nav>
 
-      <div className="cms-sidebar__footer">
-        <div className="cms-sidebar__hint">提示：这是演示用侧边栏（本地假数据）。</div>
-      </div>
+      <div className="cms-sidebar__footer" />
     </aside>
   );
 }

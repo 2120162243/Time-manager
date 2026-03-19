@@ -7,19 +7,19 @@ const formatDateYMD = (d) => {
   return `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
 };
 
-function ArticleList() {
-  const initialRows = useMemo(
+function ArticleList(props) {
+  const fallbackRows = useMemo(
     () => [
-      { id: 1001, title: '用 Hexagonal 架构搭建可演进的 Node 服务', publishedAt: '2026-03-01' },
-      { id: 1002, title: 'React 管理后台：表格筛选与分页的最佳实践', publishedAt: '2026-03-05' },
-      { id: 1003, title: '如何设计一套可复用的权限模型（RBAC）', publishedAt: '2026-03-07' },
-      { id: 1004, title: '性能优化：从渲染到请求的全链路排查清单', publishedAt: '2026-03-10' },
-      { id: 1005, title: '内容系统常见坑：草稿、发布与回滚', publishedAt: '2026-03-12' },
+      { id: 1001, title: 'Node.js 异步编程指南', publishedAt: '2026-03-01' },
+      { id: 1002, title: 'React 架构拆分实战', publishedAt: '2026-03-05' },
+      { id: 1003, title: 'MySQL 性能优化', publishedAt: '2026-03-07' },
     ],
     []
   );
 
-  const [rows, setRows] = useState(initialRows);
+  // 工程伦理红线：props 只读，绝不直接修改 props.articles
+  // 需要增删改时，将 props 作为初始值拷贝到本地 state。
+  const [rows, setRows] = useState(() => props.articles ?? fallbackRows);
   const [keyword, setKeyword] = useState('');
 
   const filtered = useMemo(() => {
@@ -56,8 +56,7 @@ function ArticleList() {
     <section className="cms-card">
       <div className="cms-card__header">
         <div>
-          <div className="cms-card__title">文章管理</div>
-          <div className="cms-card__subtitle">本页为演示：数据来自前端假数据，可进行新增/删除等操作。</div>
+          <div className="cms-card__title">{props.title ? `${props.title} 列表` : '文章列表'}</div>
         </div>
 
         <div className="cms-toolbar">
