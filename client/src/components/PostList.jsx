@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import './PostList.css'; // 引入组件专属样式
+import { Link } from 'react-router-dom'; // 引入 Link 组件
 
 function PostList() {
     // 1. 定义局部状态，用于存放从 Express 后端拿到的文章数据
@@ -25,7 +26,10 @@ function PostList() {
     return (
         <div className="table-container">
             <h2>Hexa-CMS 文章管理</h2>
-            
+            {/* 新增发布按钮 */}
+            <Link to="/post/new" style={{ display: 'inline-block', marginBottom: '15px', padding: '10px', backgroundColor: '#007bff', color: 'white', textDecoration: 'none', borderRadius: '4px' }}>
+                + 发布新文章
+            </Link>
             {loading ? (
                 <p className="loading-text">正在从 Express 后端拉取数据...</p>
             ) : (
@@ -43,10 +47,25 @@ function PostList() {
                         {posts.map(post => (
                             <tr key={post.id}>
                                 <td>{post.id}</td>
-                                <td><strong>{post.title}</strong></td>
+                                <td>
+                                    {/* 【新增】将标题变成超链接，点击跳转到详情页 */}
+                                    <strong>
+                                        <Link to={`/post/${post.id}`} style={{ color: '#007bff', textDecoration: 'none' }}>
+                                            {post.title}
+                                        </Link>
+                                    </strong>
+                                </td>
                                 <td>{post.author}</td>
                                 <td>
-                                    <button className="btn-edit">编辑</button>
+                                    {/* 跳转到对应的编辑路由，带上文章 id */}
+                                    <Link to={`/post/edit/${post.id}`} className="btn-edit" style={{ padding: '5px 10px', backgroundColor: '#ffc107', color: 'black', textDecoration: 'none', borderRadius: '4px', marginRight: '10px' }}>
+                                        编辑
+                                    </Link>
+                                    
+                                    {/* 【新增】查看详情按钮，跳转到详情路由 */}
+                                    <Link to={`/post/${post.id}`} className="btn-detail" style={{ padding: '5px 10px', backgroundColor: '#17a2b8', color: 'white', textDecoration: 'none', borderRadius: '4px' }}>
+                                        查看详情
+                                    </Link>
                                 </td>
                             </tr>
                         ))}
