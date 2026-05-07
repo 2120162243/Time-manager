@@ -412,3 +412,30 @@
   box-shadow: 0 2px 8px rgba(24, 144, 255, 0.15);
   transform: translateY(-1px);
 }
+
+/* 新增全局样式 */
+.card {
+  border-radius: 12px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+  border: none !important;
+}
+
+.ant-btn-primary {
+  background: linear-gradient(90deg, #1890ff, #722ed1) !important;
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(24, 144, 255, 0.2) !important;
+}
+
+.ant-input, .ant-select-selector {
+  border-radius: 8px !important;
+}
+
+.ant-table {
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}
+
+.ant-menu-item-selected {
+  background: rgba(24, 144, 255, 0.1) !important;
+  color: #1890ff !important;
+}
