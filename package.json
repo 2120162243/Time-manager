@@ -7,7 +7,12 @@
     "dev:server": "cd server && npm run dev",
     "dev:client": "cd client && npm run dev"
   },
-  "keywords": ["time-management", "react", "nodejs", "mongodb"],
+  "keywords": [
+    "time-management",
+    "react",
+    "nodejs",
+    "mongodb"
+  ],
   "author": "",
   "license": "ISC"
 }

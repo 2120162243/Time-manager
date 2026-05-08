@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Form, Input, Button, Select, message } from 'antd';
+import { Form, Input, Button, Select, message, Tag } from 'antd';
+import { PlusOutlined, EditOutlined, DeleteOutlined, CalendarOutlined } from '@ant-design/icons';
 import api from '../api';
 const { Option } = Select;
 
@@ -16,9 +17,7 @@ export default function Courses() {
   }, [token]);
 
   useEffect(() => {
-    const fetch = async () => {
-      await getCourses(currentWeek);
-    };
+    const fetch = async () => { await getCourses(currentWeek); };
     fetch();
   }, [getCourses, currentWeek]);
 
@@ -42,12 +41,8 @@ export default function Courses() {
   const handleEdit = (course) => {
     setEditingCourse(course);
     form.setFieldsValue({
-      name: course.name,
-      teacher: course.teacher,
-      location: course.location,
-      day_of_week: course.day_of_week,
-      start_section: course.start_section,
-      end_section: course.end_section,
+      name: course.name, teacher: course.teacher, location: course.location,
+      day_of_week: course.day_of_week, start_section: course.start_section, end_section: course.end_section,
     });
   };
 
@@ -64,22 +59,22 @@ export default function Courses() {
 
   const days = ['星期一','星期二','星期三','星期四','星期五','星期六','星期日'];
   const timeSlots = [
-    { label: '第一大节\n08:20-09:55', start: 1, end: 2 },
-    { label: '第二大节\n10:15-11:50', start: 3, end: 4 },
-    { label: '第三大节\n13:50-15:25', start: 5, end: 6 },
-    { label: '第四大节\n15:45-17:20', start: 7, end: 8 },
-    { label: '第五大节\n19:00-20:35', start: 9, end: 10 },
+    { label: '第一大节\n08:20-09:55', start: 1, end: 2, color: '#e6f7ff' },
+    { label: '第二大节\n10:15-11:50', start: 3, end: 4, color: '#f6ffed' },
+    { label: '第三大节\n13:50-15:25', start: 5, end: 6, color: '#fff7e6' },
+    { label: '第四大节\n15:45-17:20', start: 7, end: 8, color: '#fff2f0' },
+    { label: '第五大节\n19:00-20:35', start: 9, end: 10, color: '#f9f0ff' },
   ];
 
   return (
     <div className="page-courses">
       <div className="courses-header">
         <div>
-          <h2>课程管理</h2>
+          <h2><CalendarOutlined style={{ marginRight: 8, color: '#1890ff' }} />课程管理</h2>
           <div className="page-note">管理你的课程信息，支持快速添加</div>
         </div>
         <div className="courses-actions">
-          <Select value={currentWeek} onChange={setCurrentWeek} style={{ width: 100 }}>
+          <Select value={currentWeek} onChange={setCurrentWeek} style={{ width: 120 }} suffixIcon={<CalendarOutlined />}>
             {Array.from({ length: 16 }, (_, i) => i + 1).map(week => (
               <Option key={week} value={week}>第{week}周</Option>
             ))}
@@ -90,7 +85,10 @@ export default function Courses() {
       <div className="courses-wrap">
         <div className="card">
           <div className="course-card-item">
-            <h3 style={{ margin: '0 0 10px 0' }}>{editingCourse ? '修改课程' : '添加课程'}</h3>
+            <h3 style={{ margin: '0 0 10px 0', display: 'flex', alignItems: 'center' }}>
+              <PlusOutlined style={{ marginRight: 8, color: '#1890ff' }} />
+              {editingCourse ? '修改课程' : '添加课程'}
+            </h3>
             <Form form={form} layout="vertical" onFinish={onFinish} className="form-inline">
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))', gap: 10 }}>
                 <Form.Item name="name" rules={[{ required: true }]} style={{ marginBottom: 0 }}>
@@ -104,11 +102,8 @@ export default function Courses() {
                 </Form.Item>
                 <Form.Item name="day_of_week" style={{ marginBottom: 0 }}>
                   <Select placeholder="星期">
-                    <Option value={1}>一</Option>
-                    <Option value={2}>二</Option>
-                    <Option value={3}>三</Option>
-                    <Option value={4}>四</Option>
-                    <Option value={5}>五</Option>
+                    <Option value={1}>一</Option><Option value={2}>二</Option><Option value={3}>三</Option>
+                    <Option value={4}>四</Option><Option value={5}>五</Option>
                   </Select>
                 </Form.Item>
                 <Form.Item name="start_section" style={{ marginBottom: 0 }}>
@@ -119,7 +114,9 @@ export default function Courses() {
                 </Form.Item>
               </div>
               <div style={{ marginTop: 10, display: 'flex', gap: 10 }}>
-                <Button type="primary" htmlType="submit" style={{ flex: 1 }}>{editingCourse ? '修改' : '添加'}</Button>
+                <Button type="primary" htmlType="submit" style={{ flex: 1, background: 'linear-gradient(90deg, #1890ff, #722ed1)', border: 'none' }}>
+                  {editingCourse ? '修改' : '添加'}
+                </Button>
                 {editingCourse && <Button onClick={handleCancel} style={{ flex: 1 }}>取消</Button>}
               </div>
             </Form>
@@ -147,12 +144,12 @@ export default function Courses() {
                   return (
                     <div key={rowIdx} className="course-grid-cell" style={{ height: 120, borderTop: '1px solid #f0f0f0', padding: 4, background: '#fff', overflow: 'hidden' }}>
                       {cellCourses.map(c => (
-                        <div key={c._id} style={{ width: '100%', textAlign: 'center', marginBottom: 2, background: '#e6f7ff', borderRadius: 4, padding: '4px 2px' }}>
+                        <div key={c._id} className="course-item" style={{ width: '100%', textAlign: 'center', marginBottom: 2, background: slot.color, borderRadius: 4, padding: '4px 2px' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <span style={{ fontWeight: 500, fontSize: 12, color: '#333', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', lineHeight: 1.4, flex: 1 }} title={c.name}>{c.name}</span>
                             <div style={{ display: 'flex', gap: 2 }}>
-                              <Button type="link" size="small" style={{ padding: 0, fontSize: 10, color: '#1890ff' }} onClick={() => handleEdit(c)}>✎</Button>
-                              <Button type="link" size="small" danger style={{ padding: 0, fontSize: 10, color: '#ff4d4f' }} onClick={() => handleDelete(c._id)}>×</Button>
+                              <Button type="link" size="small" icon={<EditOutlined />} style={{ padding: 0, fontSize: 10, color: '#1890ff' }} onClick={() => handleEdit(c)} />
+                              <Button type="link" size="small" danger icon={<DeleteOutlined />} style={{ padding: 0, fontSize: 10, color: '#ff4d4f' }} onClick={() => handleDelete(c._id)} />
                             </div>
                           </div>
                           <div style={{ color: '#666', fontSize: 10, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.teacher}</div>
