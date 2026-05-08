@@ -28,8 +28,8 @@ time-manager/
 ### 1. 克隆项目
 
 ```bash
-git clone https://gitcode.com/an0116/Time.git
-cd Time
+git clone https://gitcode.com/an0116/Time-manager.git
+cd Time-manager
 ```
 
 ### 2. 安装依赖
