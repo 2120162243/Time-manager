@@ -1,10 +1,15 @@
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { Layout, Menu } from 'antd';
-import { BookOutlined, CheckSquareOutlined, TrophyOutlined, ClockCircleOutlined, LogoutOutlined } from '@ant-design/icons';
-import { useState, useEffect } from 'react';
+import {
+  BookOutlined,
+  CheckSquareOutlined,
+  TrophyOutlined,
+  ClockCircleOutlined,
+  LogoutOutlined,
+} from '@ant-design/icons';
+import { useState, useEffect, useCallback } from 'react';
 import { message } from 'antd';
 
-// 导入所有页面组件
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Courses from './pages/Courses';
@@ -12,9 +17,26 @@ import Tasks from './pages/Tasks';
 import Goals from './pages/Goals';
 import Focus from './pages/Focus';
 
-const { Content } = Layout;
+const { Content, Sider } = Layout;
 
-// 检测是否为手机端
+// 侧边栏菜单配置
+const MENU_ITEMS = [
+  { key: '/courses', icon: <BookOutlined />, label: '课程' },
+  { key: '/tasks', icon: <CheckSquareOutlined />, label: '任务' },
+  { key: '/goals', icon: <TrophyOutlined />, label: '目标' },
+  { key: '/focus', icon: <ClockCircleOutlined />, label: '专注' },
+];
+
+const LOGOUT_ITEM = { key: '/logout', icon: <LogoutOutlined />, label: '退出登录' };
+
+// 受保护的路由
+const PROTECTED_ROUTES = [
+  { path: '/courses', element: <Courses /> },
+  { path: '/tasks', element: <Tasks /> },
+  { path: '/goals', element: <Goals /> },
+  { path: '/focus', element: <Focus /> },
+];
+
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   useEffect(() => {
@@ -25,40 +47,37 @@ function useIsMobile() {
   return isMobile;
 }
 
-// 主内容组件
-function MainContent() {
+function useToken() {
   const [token, setToken] = useState(localStorage.getItem('token'));
+
+  useEffect(() => {
+    const syncToken = () => setToken(localStorage.getItem('token'));
+    window.addEventListener('storage', syncToken);
+    window.addEventListener('tokenChange', syncToken);
+    return () => {
+      window.removeEventListener('storage', syncToken);
+      window.removeEventListener('tokenChange', syncToken);
+    };
+  }, []);
+
+  return token;
+}
+
+function MainContent() {
+  const token = useToken();
   const navigate = useNavigate();
   const location = useLocation();
   const isMobile = useIsMobile();
 
-  // 监听 token 变化
-  useEffect(() => {
-    const handleStorageChange = () => {
-      setToken(localStorage.getItem('token'));
-    };
-    window.addEventListener('storage', handleStorageChange);
-    const handleTokenChange = () => {
-      setToken(localStorage.getItem('token'));
-    };
-    window.addEventListener('tokenChange', handleTokenChange);
-    
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-      window.removeEventListener('tokenChange', handleTokenChange);
-    };
-  }, []);
-
-  // 退出登录
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem('token');
     localStorage.removeItem('username');
-    setToken(null);
     window.dispatchEvent(new Event('tokenChange'));
     message.success('退出成功');
     navigate('/login');
-  };
+  }, [navigate]);
 
+  // 未登录 → 仅显示登录/注册页
   if (!token) {
     return (
       <Routes>
@@ -69,72 +88,84 @@ function MainContent() {
     );
   }
 
-  const menuItems = [
-    { key: '/courses', icon: <BookOutlined />, label: '课程' },
-    { key: '/tasks', icon: <CheckSquareOutlined />, label: '任务' },
-    { key: '/goals', icon: <TrophyOutlined />, label: '目标' },
-    { key: '/focus', icon: <ClockCircleOutlined />, label: '专注' },
-  ];
+  const handleMenuClick = ({ key }) => {
+    if (key === '/logout') {
+      logout();
+    } else {
+      navigate(key);
+    }
+  };
 
-  // 移动端布局
-  if (isMobile) {
+  // 桌面端布局
+  if (!isMobile) {
     return (
-      <Layout style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ padding: '12px 16px', fontWeight: 'bold', color: '#1890ff', fontSize: 16, borderBottom: '1px solid #f0f0f0', background: '#fff' }}>
-          学途时光
-        </div>
-        <Content style={{ flex: 1, overflow: 'auto', background: '#f5f5f5' }}>
+      <Layout style={{ minHeight: '100vh', width: '100%' }}>
+        <Sider width={200} theme="light" style={{ flexShrink: 0 }}>
+          <div
+            style={{
+              textAlign: 'center',
+              padding: '20px 0',
+              fontWeight: 'bold',
+              color: '#1890ff',
+              fontSize: 16,
+              borderBottom: '1px solid #f0f0f0',
+            }}
+          >
+            学途时光
+          </div>
+          <Menu
+            mode="inline"
+            selectedKeys={[location.pathname]}
+            onClick={handleMenuClick}
+            items={[...MENU_ITEMS, LOGOUT_ITEM]}
+          />
+        </Sider>
+        <Content style={{ padding: 20, background: '#f5f5f5', overflow: 'auto' }}>
           <Routes>
-            <Route path="/courses" element={<Courses />} />
-            <Route path="/tasks" element={<Tasks />} />
-            <Route path="/goals" element={<Goals />} />
-            <Route path="/focus" element={<Focus />} />
+            {PROTECTED_ROUTES.map((r) => (
+              <Route key={r.path} path={r.path} element={r.element} />
+            ))}
             <Route path="*" element={<Navigate to="/courses" />} />
           </Routes>
         </Content>
-        <Menu
-          mode="horizontal"
-          selectedKeys={[location.pathname]}
-          onClick={({ key }) => key === '/logout' ? logout() : navigate(key)}
-          items={[
-            ...menuItems,
-            { key: '/logout', icon: <LogoutOutlined />, label: '退出' }
-          ]}
-          style={{ borderTop: '1px solid #f0f0f0' }}
-        />
       </Layout>
     );
   }
 
-  // 桌面端布局
+  // 移动端布局
   return (
-    <Layout style={{ minHeight: '100vh', width: '100%' }}>
-      <Layout.Sider width={200} theme="light" style={{ flexShrink: 0 }}>
-        <div style={{ textAlign: 'center', padding: '20px 0', fontWeight: 'bold', color: '#1890ff', fontSize: 16, borderBottom: '1px solid #f0f0f0' }}>学途时光</div>
-        <Menu
-          mode="inline"
-          selectedKeys={[location.pathname]}
-          onClick={({ key }) => key === '/logout' ? logout() : navigate(key)}
-          items={[
-            ...menuItems,
-            { key: '/logout', icon: <LogoutOutlined />, label: '退出登录' }
-          ]}
-        />
-      </Layout.Sider>
-      <Content style={{ padding: '20px', background: '#f5f5f5', width: '100%', overflow: 'auto' }}>
+    <Layout style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <div
+        style={{
+          padding: '12px 16px',
+          fontWeight: 'bold',
+          color: '#1890ff',
+          fontSize: 16,
+          borderBottom: '1px solid #f0f0f0',
+          background: '#fff',
+        }}
+      >
+        学途时光
+      </div>
+      <Content style={{ flex: 1, overflow: 'auto', background: '#f5f5f5' }}>
         <Routes>
-          <Route path="/courses" element={<Courses />} />
-          <Route path="/tasks" element={<Tasks />} />
-          <Route path="/goals" element={<Goals />} />
-          <Route path="/focus" element={<Focus />} />
+          {PROTECTED_ROUTES.map((r) => (
+            <Route key={r.path} path={r.path} element={r.element} />
+          ))}
           <Route path="*" element={<Navigate to="/courses" />} />
         </Routes>
       </Content>
+      <Menu
+        mode="horizontal"
+        selectedKeys={[location.pathname]}
+        onClick={handleMenuClick}
+        items={[...MENU_ITEMS, { ...LOGOUT_ITEM, label: '退出' }]}
+        style={{ borderTop: '1px solid #f0f0f0' }}
+      />
     </Layout>
   );
 }
 
-// 根组件
 export default function App() {
   return (
     <BrowserRouter>
